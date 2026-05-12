@@ -1,0 +1,45 @@
+# 【Zegao】采样配置：消融①（无 AdaLN + 头部扩散时间 + DiT 式 pair）
+# 与 configs/train/dit_codesign_ablation_no_adaln_diffusion_time.yml 一致；checkpoint 请换成本实验权重。
+mode: single_cdr
+model:
+  type: dit_diffab
+  checkpoint: ./logs/dit_codesign_ablation_no_adaln_diffusion_time_2026_03_26__21_41_34/checkpoints/200000.pt
+  res_feat_dim: 128
+  pair_feat_dim: 64
+  diffusion:
+    num_steps: 100
+    eps_net_opt:
+      num_layers: 6
+      hidden_dim: 256
+      use_final_adaln: false
+      use_diffusion_time_in_heads: true
+      block_opts:
+        num_heads: 8
+        mlp_ratio: 4.0
+        use_adaln: false
+        use_pair_aggregation: false
+    use_cross_attention: false
+  train_structure: true
+  train_sequence: true
+
+sampling:
+  seed: 2022
+  sample_structure: true
+  sample_sequence: true
+  cdrs:
+    - H_CDR1
+    - H_CDR2
+    - H_CDR3
+    - L_CDR1
+    - L_CDR2
+    - L_CDR3
+  num_samples: 100
+
+dataset:
+  test:
+    type: sabdab
+    summary_path: ./data/sabdab_summary_all.tsv
+    chothia_dir: ./data/all_structures/chothia
+    processed_dir: ./data/processed
+    split: test
+    # test_list_path: ./data/RAbD_test.txt

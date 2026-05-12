@@ -1,0 +1,57 @@
+# 【Zegao】启用 RoPE 的 DiT 采样/推理配置
+# 注意：design_for_testset 会从 checkpoint 中恢复 config 实例化模型；
+# 这里 model 字段只是便于人工核对，必须与训练 YAML 保持一致（特别是 use_rope / rope_* / query_key_dim）。
+mode: single_cdr
+model:
+  type: dit_diffab
+  # 【Zegao】训练得到的 checkpoint 路径，按实际日志目录修改
+  checkpoint: ./logs/dit_codesign_single_rope_REPLACE_DATE/checkpoints/200000.pt
+  # 或者：checkpoint: ./trained_models/dit_codesign_single_rope_200000.pt
+  res_feat_dim: 128
+  pair_feat_dim: 64
+  diffusion:
+    num_steps: 100
+    eps_net_opt:
+      num_layers: 6
+      hidden_dim: 256
+      use_final_adaln: true
+      use_diffusion_time_in_heads: false
+      # 【Zegao】RoPE 配置必须与训练时一致
+      use_rope: true
+      rope_base: 10000.0
+      rope_chain_offset: 1024
+      block_opts:
+        num_heads: 8
+        query_key_dim: 32
+        value_dim: 32
+        num_query_points: 8
+        num_value_points: 8
+        mlp_ratio: 4.0
+        use_adaln: true
+        use_pair_aggregation: false
+    use_cross_attention: false
+  train_structure: true
+  train_sequence: true
+
+sampling:
+  seed: 2022
+  sample_structure: true
+  sample_sequence: true
+  cdrs:
+    - H_CDR1
+    - H_CDR2
+    - H_CDR3
+    - L_CDR1
+    - L_CDR2
+    - L_CDR3
+  num_samples: 100
+
+dataset:
+  test:
+    type: sabdab
+    summary_path: ./data/sabdab_summary_all.tsv
+    chothia_dir: ./data/all_structures/chothia
+    processed_dir: ./data/processed
+    split: test
+    # 【Zegao】RAbD 等固定列表评测时取消注释并指向列表：
+    # test_list_path: ./data/RAbD_test.txt
